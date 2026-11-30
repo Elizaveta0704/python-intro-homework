@@ -1,33 +1,24 @@
+import os
 import requests
 
-def largest_by_population ():
-    url = "https://restcountries.com/v3.1/all"
-    params = {"fields": "name,capital,region,population"}
+API_KEY = os.environ.get("RESTCOUNTRIES_API_KEY")
 
-    response = requests.get(url, params=params)
-    response.raise_for_status()
-    data = response.json()
-    print(data.keys())
-    print(data)
-    print(type(data))
+if not API_KEY:
+    print("No API key found. Set RESTCOUNTRIES_API_KEY and try again.")
+    exit()
 
-    cleaned = []
+headers = {
+    "Authorization": f"Bearer {API_KEY}"
+}
 
-    for country in data:        
-        cleaned.append({
-            "name": country["name"]["common"],
-            "capital": country["capital"][0] if country.get("capital") else "N/A",               
-            "region": country["region"],
-            "population": country["population"]
-            })
+url = "https://api.restcountries.com/countries/v5/region/Europe?response_fields=names.common,population"
 
-    largest_population = 0
-    largest_country = ""
+response = requests.get(url,headers=headers)
+response.raise_for_status()
 
-    for country in cleaned:
-        if country ['population'] > largest_population:
-            largest_population = country["population"]
-            largest_country = country["name"]
-    return largest_country
-result = largest_by_population()
-print(result)       
+data = response.json()
+countries = data["data"]["objects"]
+
+for item in countries[:10]:
+    print(item["names"]["common"])
+   
